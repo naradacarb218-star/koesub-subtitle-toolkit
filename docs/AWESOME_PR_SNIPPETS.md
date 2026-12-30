@@ -4,7 +4,7 @@ Submit only **after** pushing this public repository (`koesub-subtitle-toolkit`)
 
 ## 1. `awesome-subtitles` / subtitle utility lists
 ```markdown
-- [KoeSub Subtitle Toolkit](https://github.com/<your-handle>/koesub-subtitle-toolkit) - Zero-dependency browser tools for stripping multilingual `[Music]`/SDH tags, fixing ALL-CAPS captions, merging rolling YouTube VTT lines, and shifting mid-episode CM-cut SRT/ASS offsets (plus a 1,500-title streaming CC coverage dataset).
+- [KoeSub Subtitle Toolkit](https://github.com/naradacarb218-star/koesub-subtitle-toolkit) - Zero-dependency browser tools for stripping multilingual `[Music]`/SDH tags, fixing ALL-CAPS captions, merging rolling YouTube VTT lines, and shifting mid-episode CM-cut SRT/ASS offsets (plus a 1,500-title streaming CC coverage dataset).
 ```
 
 ## 2. `awesome-japanese` / Japanese immersion lists
