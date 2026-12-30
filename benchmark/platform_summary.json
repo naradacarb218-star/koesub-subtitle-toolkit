@@ -1,0 +1,28 @@
+{
+  "datasetName": "KoeSub 2026 Streaming Subtitle & CC Coverage Benchmark",
+  "version": "2026.12",
+  "license": "CC-BY-4.0",
+  "canonicalUrl": "https://koesub.meikaze.org/research/streaming-cc-benchmark-2026/",
+  "totals": {
+    "auditedTitles": 1500,
+    "auditedPlatforms": 19,
+    "platformSlots": 6915,
+    "nativeCcSlots": 2184,
+    "missingNativeCcSlots": 4731,
+    "missingNativeCcShare": 0.6842,
+    "liveVerifiedYoutubeVideos": 162,
+    "liveVerifiedYoutubeLanguages": 24,
+    "liveVerifiedPrimeTitles": 245
+  },
+  "titleBuckets": {
+    "nativeCcComplete": 432,
+    "missingNativeExternalRecoverable": 719,
+    "blindSpotUnsupported": 345
+  },
+  "externalHitRates": {
+    "ja_anime": 0.883,
+    "ko_drama": 0.648,
+    "ja_drama": 0.317,
+    "zh_drama_donghua": 0.26
+  }
+}

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KoeSub Offline SRT/VTT/ASS CM-Cut Timeline Shifter (MIT · Zero Dependencies)</title>
+  <style>
+    :root { --bg:#0a0a0a; --panel:#121214; --border:#27272a; --text:#f4f4f5; --muted:#a1a1aa; --accent:#ffffff; --fg:#0a0a0a; }
+    * { box-sizing: border-box; }
+    body { margin:0; padding:24px; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans SC","Noto Sans JP",sans-serif; line-height:1.55; }
+    .wrap { max-width:900px; margin:0 auto; }
+    h1 { font-size:1.5rem; margin:0 0 6px; }
+    p.lead { color:var(--muted); margin:0 0 18px; font-size:14px; }
+    .box { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:18px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-bottom:14px; }
+    label { display:block; font-size:12.5px; color:var(--muted); margin-bottom:4px; }
+    input[type="text"], input[type="number"], textarea { width:100%; background:#09090b; color:var(--text); border:1px solid var(--border); border-radius:6px; padding:8px 10px; font-family:ui-monospace,Consolas,monospace; font-size:13px; }
+    textarea { min-height:200px; }
+    .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:12px; }
+    button, label.btn { display:inline-block; background:#1e1e22; color:var(--text); border:1px solid #3f3f46; border-radius:6px; padding:8px 14px; font-size:13px; font-weight:600; cursor:pointer; }
+    button.primary { background:var(--accent); color:var(--fg); border-color:var(--accent); }
+    footer { margin-top:18px; font-size:12.5px; color:var(--muted); }
+    footer a { color:var(--text); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>KoeSub Offline SRT / VTT / ASS CM-Cut Timeline Shifter</h1>
+    <p class="lead">MIT-licensed single-file browser tool. Applies a global OP offset (e.g. -3500ms or -10000ms) plus an optional piecewise post-CM offset starting at any MM:SS split point.</p>
+    <div class="box">
+      <div class="grid">
+        <div>
+          <label>1. Global Shift (ms, negative = earlier)</label>
+          <input type="number" id="globalMs" value="-3500" step="100" />
+        </div>
+        <div>
+          <label>2. Mid-Episode CM Split (MM:SS, optional)</label>
+          <input type="text" id="cmAt" placeholder="11:45" />
+        </div>
+        <div>
+          <label>3. Extra Offset After Split (ms, optional)</label>
+          <input type="number" id="cmMs" value="0" step="250" />
+        </div>
+      </div>
+      <div class="row" style="margin-bottom:10px;margin-top:0;">
+        <label class="btn" for="fileIn">Choose .srt / .vtt / .ass</label>
+        <input id="fileIn" type="file" accept=".srt,.vtt,.ass,.ssa" style="display:none" />
+        <button type="button" onclick="globalMs.value=-10000">OP -10s</button>
+        <button type="button" onclick="globalMs.value=-3500">TV→VOD -3.5s</button>
+      </div>
+      <textarea id="raw" placeholder="Paste SRT, VTT, or ASS content here..."></textarea>
+      <div class="row">
+        <button type="button" class="primary" id="shiftBtn">Apply Shift &amp; Download</button>
+        <span id="summary" style="font-size:13px;color:var(--muted);"></span>
+      </div>
+    </div>
+    <footer>Maintained by <a href="https://koesub.meikaze.org/" target="_blank" rel="noopener">KoeSub</a> · Hosted web version: <a href="https://koesub.meikaze.org/tools/subtitle-sync/" target="_blank" rel="noopener">koesub.meikaze.org/tools/subtitle-sync/</a></footer>
+  </div>
+  <script>
+    let origName = 'synced.srt';
+    const parseCmMs = (s) => { const m = String(s||'').trim().match(/^(\d{1,2}):(\d{2})$/); return m ? (+m[1]*60 + +m[2])*1000 : Infinity; };
+    const pad = (n, w=2) => String(n).padStart(w, '0');
+    const shiftPoint = (ms, g, split, extra) => Math.max(0, ms + g + (ms >= split ? extra : 0));
+    function shiftText(text, g, split, extra) {
+      let count = 0;
+      const isAss = /^Dialogue:/m.test(text);
+      if (isAss) {
+        const out = text.replace(/^(Dialogue:\s*[^,]*,)(\d+):(\d{2}):(\d{2})\.(\d{2}),(\d+):(\d{2}):(\d{2})\.(\d{2}),/gm, (_, p, h1,m1,s1,c1, h2,m2,s2,c2) => {
+          count++;
+          const a = shiftPoint(((+h1*3600)+(+m1*60)+(+s1))*1000 + +c1*10, g, split, extra);
+          const b = shiftPoint(((+h2*3600)+(+m2*60)+(+s2))*1000 + +c2*10, g, split, extra);
+          const f = (v) => `${Math.floor(v/3600000)}:${pad(Math.floor((v%3600000)/60000))}:${pad(Math.floor((v%60000)/1000))}.${pad(Math.floor((v%1000)/10))}`;
+          return `${p}${f(a)},${f(b)},`;
+        });
+        return { out, count };
+      }
+      const out = text.replace(/(\d{2}):(\d{2}):(\d{2})([.,])(\d{3})\s*-->\s*(\d{2}):(\d{2}):(\d{2})([.,])(\d{3})/g, (_, h1,m1,s1,sep1,ms1, h2,m2,s2,sep2,ms2) => {
+        count++;
+        const a = shiftPoint(((+h1*3600)+(+m1*60)+(+s1))*1000 + +ms1, g, split, extra);
+        const b = shiftPoint(((+h2*3600)+(+m2*60)+(+s2))*1000 + +ms2, g, split, extra);
+        const f = (v, sep) => `${pad(Math.floor(v/3600000))}:${pad(Math.floor((v%3600000)/60000))}:${pad(Math.floor((v%60000)/1000))}${sep}${pad(v%1000,3)}`;
+        return `${f(a, sep1)} --> ${f(b, sep2)}`;
+      });
+      return { out, count };
+    }
+    fileIn.onchange = (e) => { const f = e.target.files?.[0]; if (!f) return; origName = f.name.replace(/(\.[^.]+)$/, '_synced$1'); const r = new FileReader(); r.onload = () => { raw.value = String(r.result||''); }; r.readAsText(f); };
+    shiftBtn.onclick = () => {
+      const g = Number(globalMs.value) || 0;
+      const split = parseCmMs(cmAt.value);
+      const extra = Number(cmMs.value) || 0;
+      const { out, count } = shiftText(raw.value || '', g, split, extra);
+      summary.textContent = `Shifted ${count} subtitle cues (global ${g}ms${Number.isFinite(split) ? `, +${extra}ms after ${cmAt.value}` : ''}).`;
+      if (!count) return;
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([out], { type:'text/plain;charset=utf-8' })); a.download = origName; a.click();
+    };
+  </script>
+</body>
+</html>

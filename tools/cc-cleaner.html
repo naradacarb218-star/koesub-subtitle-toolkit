@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KoeSub Offline CC Subtitle Cleaner (MIT · Zero Dependencies)</title>
+  <style>
+    :root { --bg:#0a0a0a; --panel:#121214; --border:#27272a; --text:#f4f4f5; --muted:#a1a1aa; --accent:#ffffff; --fg:#0a0a0a; }
+    * { box-sizing: border-box; }
+    body { margin:0; padding:24px; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans SC","Noto Sans JP",sans-serif; line-height:1.55; }
+    .wrap { max-width:900px; margin:0 auto; }
+    h1 { font-size:1.5rem; margin:0 0 6px; }
+    p.lead { color:var(--muted); margin:0 0 18px; font-size:14px; }
+    .box { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:18px; }
+    .row { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-bottom:12px; }
+    textarea { width:100%; min-height:180px; background:#09090b; color:var(--text); border:1px solid var(--border); border-radius:8px; padding:12px; font-family:ui-monospace,Consolas,monospace; font-size:12.5px; }
+    button, label.btn { background:#1e1e22; color:var(--text); border:1px solid #3f3f46; border-radius:6px; padding:8px 14px; font-size:13px; font-weight:600; cursor:pointer; }
+    button.primary { background:var(--accent); color:var(--fg); border-color:var(--accent); }
+    input[type="number"] { width:72px; background:#09090b; color:var(--text); border:1px solid var(--border); border-radius:6px; padding:5px 8px; }
+    .stats { margin:12px 0; padding:10px 12px; background:#18181b; border:1px solid #3f3f46; border-radius:6px; font-size:13px; color:#d4d4d8; display:none; }
+    footer { margin-top:18px; font-size:12.5px; color:var(--muted); }
+    footer a { color:var(--text); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>KoeSub Offline CC Subtitle Cleaner &amp; Re-Segmenter</h1>
+    <p class="lead">MIT-licensed single-file browser utility. Strips multilingual [Music]/[音楽]/[음악]/SDH tags, fixes ALL-CAPS broadcast captions, deduplicates rolling VTT lines, and merges broken unpunctuated clauses locally.</p>
+    <div class="box">
+      <div class="row">
+        <label class="btn" for="fileIn">Choose .vtt / .srt</label>
+        <input id="fileIn" type="file" accept=".vtt,.srt,.txt" style="display:none" />
+        <button type="button" id="sampleBtn">Load Sample</button>
+        <label><input type="checkbox" id="optNoise" checked /> Strip [Music]/SDH</label>
+        <label><input type="checkbox" id="optCaps" checked /> Fix ALL-CAPS</label>
+        <label><input type="checkbox" id="optMerge" checked /> Merge broken clauses</label>
+        <label>Max chars: <input type="number" id="optMax" value="84" min="24" max="200" /></label>
+      </div>
+      <textarea id="raw" placeholder="Paste raw VTT or SRT captions here..."></textarea>
+      <div class="row" style="margin-top:12px;">
+        <button type="button" class="primary" id="runBtn">Clean &amp; Re-Segment</button>
+        <button type="button" id="dlSrt" style="display:none;">Download .srt</button>
+        <button type="button" id="dlVtt" style="display:none;">Download .vtt</button>
+      </div>
+      <div id="stats" class="stats"></div>
+      <textarea id="out" style="display:none;" readonly></textarea>
+    </div>
+    <footer>Maintained by <a href="https://koesub.meikaze.org/" target="_blank" rel="noopener">KoeSub</a> · Hosted web version: <a href="https://koesub.meikaze.org/tools/cc-cleaner/" target="_blank" rel="noopener">koesub.meikaze.org/tools/cc-cleaner/</a></footer>
+  </div>
+  <script>
+    const KEEP = new Set(['I',"I'M","I'LL","I'VE","I'D",'USA','US','UK','EU','UN','FBI','CIA','NASA','AI','CEO','VIP','TV','CC','SRT','VTT','ASS','SDH','BGM','OP','ED','CM','DNA','NYC','LA','OK','ID','DJ','API']);
+    const BRACKET_RE = /(?:\[[^\]\r\n]{1,48}\]|\([^)\r\n]{1,48}\)|（[^）\r\n]{1,48}）|【[^】\r\n]{1,48}】)/g;
+    const NOISE_RE = /(music|song|singing|applause|laughter|cheering|sigh|theme|chatter|inaudible|sound|sfx|silence|音楽|拍手|笑い|効果音|BGM|음악|박수|웃음|音乐|掌声|笑声|音效)/i;
+    const toMs = (s) => { const m = String(s||'').trim().match(/(?:(\d{1,2}):)?(\d{1,2}):(\d{2})[.,](\d{1,3})/); return m ? ((+m[1]||0)*3600 + (+m[2])*60 + (+m[3]))*1000 + +m[4].padEnd(3,'0').slice(0,3) : null; };
+    const fmt = (ms, sep) => { const v = Math.max(0, Math.round(ms)); const p = (n,w=2)=>String(n).padStart(w,'0'); return `${p(Math.floor(v/3600000))}:${p(Math.floor((v%3600000)/60000))}:${p(Math.floor((v%60000)/1000))}${sep}${p(v%1000,3)}`; };
+    const isCjk = (t) => ((t.match(/[\u3040-\u30ff\u4e00-\u9faf\uac00-\ud7af]/g)||[]).length > t.length * 0.35);
+    const joinTxt = (a, b) => (!a ? b : !b ? a : (isCjk(a) && isCjk(b) ? a + b : `${a} ${b}`.replace(/\s+/g,' ').trim()));
+    const stripTags = (l) => l.replace(/<\d{2}:\d{2}:\d{2}\.\d{3}>/g,'').replace(/\{\\[^}]*\}/g,'').replace(/<\/?[a-zA-Z][^>]*>/g,'').replace(/&nbsp;/gi,' ').replace(/&amp;/gi,'&').replace(/\s+/g,' ').trim();
+    const parse = (raw) => String(raw||'').replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').split(/\n{2,}/).reduce((acc, blk) => {
+      const ls = blk.split('\n').map(s=>s.trim()).filter(Boolean);
+      const ti = ls.findIndex(l=>l.includes('-->')); if (ti < 0) return acc;
+      const [a,b] = ls[ti].split('-->'); const s = toMs(a), e = toMs((b||'').trim().split(/\s+/)[0]);
+      if (s === null || e === null) return acc;
+      const txt = ls.slice(ti+1); if (txt.length) acc.push({ startMs:s, endMs:Math.max(e, s+100), lines:txt });
+      return acc;
+    }, []);
+    let lastCues = [], baseName = 'cleaned_subtitles';
+    function clean() {
+      const st = { in:0, out:0, noise:0, caps:0, merged:0 };
+      const opts = { noise: optNoise.checked, caps: optCaps.checked, merge: optMerge.checked, max: Math.max(24, Math.min(200, +optMax.value||84)) };
+      const parsed = parse(raw.value); st.in = parsed.length;
+      const pass1 = []; let prevLast = '';
+      for (const c of parsed) {
+        let ls = c.lines.map(stripTags).filter(Boolean);
+        if (opts.merge && ls.length > 1 && prevLast && ls[0].toLowerCase() === prevLast.toLowerCase()) ls = ls.slice(1);
+        if (opts.noise) ls = ls.map((l) => {
+          let o = l.replace(BRACKET_RE, (m) => NOISE_RE.test(m) ? (st.noise++, ' ') : m);
+          if (/[♪♫♬]/.test(o)) { st.noise++; o = o.replace(/[♪♫♬]+/g,'').trim(); }
+          return o.replace(/\s{2,}/g,' ').trim();
+        }).filter(Boolean);
+        let text = ls.reduce(joinTxt, ''); if (!text) continue;
+        if (opts.merge && pass1.length && pass1[pass1.length-1].text.toLowerCase() === text.toLowerCase()) { pass1[pass1.length-1].endMs = Math.max(pass1[pass1.length-1].endMs, c.endMs); st.merged++; continue; }
+        if (opts.caps) {
+          const lets = text.match(/[A-Za-z]/g)||[];
+          if (lets.length >= 6 && lets.filter(x=>x===x.toUpperCase()).length / lets.length >= 0.82) {
+            st.caps++;
+            text = text.toLowerCase().replace(/(^|[.!?:\-]\s+)(["'“‘]?)([a-z])/g, (_,p1,p2,ch)=>p1+p2+ch.toUpperCase())
+              .replace(/\b([a-z]+(?:'[a-z]+)?)\b/g, (w) => { const u=w.toUpperCase(); return KEEP.has(u) ? (u.includes("'") ? "I"+u.slice(1).toLowerCase() : u) : w; });
+          }
+        }
+        prevLast = ls[ls.length-1] || '';
+        pass1.push({ startMs:c.startMs, endMs:c.endMs, text });
+      }
+      let fin = pass1;
+      if (opts.merge && pass1.length > 1) {
+        fin = [];
+        for (const c of pass1) {
+          const p = fin[fin.length-1];
+          const comb = p ? joinTxt(p.text, c.text) : c.text;
+          const cap = isCjk(c.text) ? Math.min(opts.max, 42) : opts.max;
+          if (p && !/[.!?。！？…]["'”’」』)]*$/.test(p.text.trim()) && (c.startMs - p.endMs) <= 950 && comb.length <= cap && (c.endMs - p.startMs) <= 7500) {
+            p.text = comb; p.endMs = Math.max(p.endMs, c.endMs); st.merged++;
+          } else fin.push({ ...c });
+        }
+      }
+      st.out = fin.length; lastCues = fin;
+      out.value = fin.map((c,i)=>`${i+1}\n${fmt(c.startMs,',')} --> ${fmt(c.endMs,',')}\n${c.text}`).join('\n\n') + (fin.length ? '\n' : '');
+      out.style.display = 'block'; stats.style.display = 'block';
+      stats.textContent = `Cues: ${st.in} → ${st.out} · Noise removed: ${st.noise} · ALL-CAPS fixed: ${st.caps} · Merged: ${st.merged}`;
+      dlSrt.style.display = dlVtt.style.display = fin.length ? 'inline-block' : 'none';
+    }
+    const dl = (txt, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'})); a.download = name; a.click(); };
+    runBtn.onclick = clean;
+    sampleBtn.onclick = () => { raw.value = `WEBVTT\n\n00:00:01.000 --> 00:00:03.000\n[Music] ♪\n\n00:00:03.200 --> 00:00:05.000\n<00:00:03.200><c>nobody thought</c>\n\n00:00:05.100 --> 00:00:07.200\nnobody thought\nwe could pull it off.\n\n00:00:08.000 --> 00:00:11.000\nWE HAVE TO CHECK THE FBI REPORT NOW.\n`; clean(); };
+    dlSrt.onclick = () => dl(out.value, `${baseName}.srt`);
+    dlVtt.onclick = () => dl('WEBVTT\n\n' + lastCues.map(c=>`${fmt(c.startMs,'.')} --> ${fmt(c.endMs,'.')}\n${c.text}`).join('\n\n') + '\n', `${baseName}.vtt`);
+    fileIn.onchange = (e) => { const f = e.target.files?.[0]; if (!f) return; baseName = f.name.replace(/\.[^.]+$/,'')+'_clean'; const r = new FileReader(); r.onload = () => { raw.value = String(r.result||''); clean(); }; r.readAsText(f); };
+  </script>
+</body>
+</html>
