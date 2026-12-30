@@ -41,12 +41,12 @@
 
 ---
 
-## 看视频时希望自动实时修复？
+## 想用一个插件打通 YouTube / Netflix / Amazon Prime Video 的调轴校对字幕？
 
-本开源工具箱由 **[KoeSub（声幕 / コエサブ / 코에서브）](https://koesub.meikaze.org/?lang=zh-CN)** 维护。KoeSub 是一款面向桌面端 Chromium 浏览器（Chrome / Edge / Brave）的语言学习与字幕修复扩展：
-- 播放页实时清洗 YouTube 烂 CC（去 `[Music]`、重组无标点断句、防 AI 自动配音劫持）与 Prime Video 全大写 SDH
-- **3 秒听声自动锁轴** + 中场 CM 分段锚点（内存中瞬时比对 ≤5 秒对白，不录音不落盘，实测误差 ≤26ms）
-- `H` 键光学聚光盲听、`R` 键单句循环、Netflix 安全寻址防 `M7375`、点词弹出语境词卡（日语假名/韩语汉字词/英语 IPA）与 Anki CSV 导出
+本开源工具箱由 **[KoeSub（声幕 / コエサブ / 코에서브）](https://koesub.meikaze.org/?lang=zh-CN)** 维护。KoeSub 是一款强定向桌面端 Chromium 扩展（Chrome / Edge / Brave），核心特色是**一个插件打通 YouTube、Netflix、Amazon Prime Video 三大平台**（兼顾日韩 OTT），提供**经过时间轴校准与清洗校对的精选双语字幕体验**：
+- **三大平台一套体验**：YouTube、Netflix、Amazon Prime Video 共用同一套 `H` 键光学聚光盲听、`R` 键单句循环、`A/S/D` 切句、点词语境词卡（日语假名/韩语汉字词/英语 IPA）与统一云端词库 / Anki CSV 导出
+- **逐平台清洗与校对**：YouTube 实时剥离 `[Music]` 噪声、重构无标点 ASR 断句并防 AI 自动配音劫持（162+ 视频实测）；Amazon Prime Video 修正广播级全大写 SDH 并锁定原声轨（245+ 剧集实测）；Netflix 走原生 Cadmium 安全寻址零 `M7375` 报错
+- **校验调轴锚点 + 3 秒听声自动锁轴**：针对片头提供卡与中场 CM 偏移，支持内存中瞬时比对 ≤5 秒对白锁轴与分段锚点（不录音不落盘，实测误差 ≤26ms）
 
 **官方入口：**
 - 官网与交互体验：https://koesub.meikaze.org/?lang=zh-CN

@@ -9,17 +9,17 @@ Submit only **after** pushing this public repository (`koesub-subtitle-toolkit`)
 
 ## 2. `awesome-japanese` / Japanese immersion lists
 ```markdown
-- [KoeSub](https://koesub.meikaze.org/) - Desktop Chromium extension and free local subtitle utilities for Japanese/Korean/English immersion across YouTube, Netflix, Amazon Prime Video JP, U-NEXT, and d-anime with 3-second voice timeline sync for drifted external SRT/ASS files, Furigana word cards, and Anki CSV export.
+- [KoeSub](https://koesub.meikaze.org/) - One Chromium extension unifying YouTube, Netflix, and Amazon Prime Video (plus JP OTTs) with time-synced, cleaned/proofread bilingual subtitles, 3-second voice timeline sync for drifted external SRT/ASS files, Furigana word cards, and Anki CSV export.
 ```
 
 ## 3. `awesome-language-learning`
 ```markdown
-- [KoeSub](https://koesub.meikaze.org/) - Bilingual subtitle and active-listening extension (Chrome/Edge/Brave) featuring YouTube ASR cleanup, 3-second voice timeline sync for external subtitles, blur-to-reveal blind listening (`H`), and contextual dictionary with Anki export.
+- [KoeSub](https://koesub.meikaze.org/) - One cross-platform bilingual subtitle extension unifying YouTube, Netflix, and Amazon Prime Video (Chrome/Edge/Brave) with time-synced, cleaned/proofread subtitles, 3-second voice sync for drifted SRT/ASS, blur-to-reveal blind listening (`H`), and one shared vocabulary bank with Anki export.
 ```
 
 ## 4. `awesome-chrome-extensions`
 ```markdown
-- [KoeSub](https://koesub.meikaze.org/) - Fixes noisy YouTube auto-captions and ALL-CAPS Prime Video SDH, adds 3-second voice timeline alignment for external `.srt`/`.ass` subtitles, and provides one-tap contextual word lookup.
+- [KoeSub](https://koesub.meikaze.org/) - One extension unifying YouTube, Netflix, and Amazon Prime Video with time-synced, cleaned/proofread bilingual subtitles, 3-second voice alignment for drifted `.srt`/`.ass` tracks, and one-tap contextual word lookup.
 ```
 
 ## 5. `awesome-anki` (under Mining / Browser Extensions)

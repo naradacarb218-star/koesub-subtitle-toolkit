@@ -42,12 +42,12 @@ External original-language hit rates by genre: **Japanese Anime 88.3%** · **Kor
 
 ---
 
-## Want Real-Time Browser Fixes While Watching?
+## Want Real-Time Time-Synced & Cleaned Subtitles Across YouTube, Netflix & Amazon Prime Video?
 
-These standalone utilities are maintained by **[KoeSub (声幕 / コエサブ / 코에서브)](https://koesub.meikaze.org/)**, a desktop Chromium extension (Chrome, Edge, Brave) that automates these workflows directly inside the video player:
-- Real-time YouTube ASR cleanup (`[Music]` stripping, clause reconstruction, AI Auto-Dub protection) & Prime Video ALL-CAPS SDH normalization
-- **3-Second Voice Timeline Sync** with piecewise CM anchors for drifted external `.srt`/`.ass`/`.vtt` files (<=26ms measured error; <=5s in-memory matching, raw audio never recorded or stored)
-- Optical blur-to-reveal blind listening (`H`), single-line loop (`R`), safe Netflix Cadmium seek (`A/S/D`), one-tap contextual word cards (Furigana, Korean Hanja roots, English IPA), and Anki CSV export
+These standalone utilities are maintained by **[KoeSub (声幕 / コエサブ / 코에서브)](https://koesub.meikaze.org/)**, **one desktop Chromium extension (Chrome, Edge, Brave) unifying YouTube, Netflix, and Amazon Prime Video** (plus regional JP/KR OTTs) around **time-synced, cleaned, and proofread-quality bilingual subtitles**:
+- **One extension, 3 major platforms, 1 shared workflow**: Consistent shortcuts (`H` blur-to-reveal blind listening, `R` single-line loop, `A/S/D` line stepping) and one shared vocabulary bank + Anki CSV export across YouTube, Netflix, and Amazon Prime Video
+- **Platform-specific subtitle cleaning & timing accuracy**: Real-time YouTube ASR cleanup (`[Music]` stripping, clause reconstruction, AI Auto-Dub protection; 162+ videos/Shorts verified), Amazon Prime Video ALL-CAPS SDH normalization & original-track locking (245+ titles verified), and safe Netflix Cadmium seek (`M7375`-free)
+- **Verified Timing Anchors + 3-Second Voice Timeline Sync**: Locks drifted external `.srt`/`.ass`/`.vtt` files across OP cards and mid-episode CM cuts (<=26ms measured error; <=5s in-memory matching, raw audio never recorded or stored)
 
 **Official Links:**
 - Website & Interactive Demo: https://koesub.meikaze.org/
